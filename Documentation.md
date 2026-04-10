@@ -74,21 +74,23 @@ Specific components (like payslips and payroll reports) are configured with spec
 ## Deployment to Vercel
 This application is optimized for Vercel deployment.
 
-1. Connect your GitHub/GitLab repository to Vercel.
-2. Under "Environment Variables", add:
-   - `DATABASE_URL` (Make sure the SQL Server accepts connections from Vercel's IP ranges or use a properly configured remote DB).
-3. The build command (`npm run build`) and install command (`npm install`) are handled automatically by Vercel.
-4. **Prisma Generation on Build**:
-   Add a `postinstall` script in your `package.json` to ensure the Prisma client is built during Vercel's build step:
-   ```json
-   "scripts": {
-     "dev": "next dev",
-     "build": "next build",
-     "start": "next start",
-     "postinstall": "prisma generate"
-   }
-   ```
-5. Deploy.
+### 1. Database Setup
+Since this app uses SQL Server, you must have a cloud-accessible instance (e.g., Azure SQL).
+- **Security**: In your Database Firewall settings, ensure "Allow Azure services and resources to access this server" is enabled.
+
+### 2. Vercel Dashboard Configuration
+1. Connect your repository to Vercel.
+2. **Crucial Setup**: Go to **Project Settings > Environment Variables**.
+3. Add `DATABASE_URL` as an Environment Variable.
+   - Example: `sqlserver://<your-server>.database.windows.net:1433;database=MCW;user=<user>;password=<pass>;encrypt=true;trustServerCertificate=false;`
+4. Use a `SESSION_SECRET` variable as well (a long random string) for login security.
+
+### 3. Automatic Build Features
+- The `postinstall` script in `package.json` ensures the Prisma client is built automatically on Vercel's servers.
+- The build command (`npm run build`) is handled automatically.
+
+> [!WARNING]
+> **Security Reminder**: The `vercel.json` file has been cleaned of any sensitive credentials. NEVER add your database password to `vercel.json` or push a `.env` file to your repository. Use the Vercel Dashboard for all secret management.
 
 ---
 **Version History:**
