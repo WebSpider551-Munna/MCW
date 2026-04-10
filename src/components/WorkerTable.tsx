@@ -5,7 +5,7 @@ import { useState } from 'react'
 export default function WorkerTable({ initialWorkers }: { initialWorkers: any[] }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [roleFilter, setRoleFilter] = useState('ALL')
-  const [statusFilter, setStatusFilter] = useState('ACTIVE')
+  const [statusFilter, setStatusFilter] = useState('ALL')
 
   const filteredWorkers = initialWorkers.filter(worker => {
     const matchesSearch = worker.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -22,41 +22,44 @@ export default function WorkerTable({ initialWorkers }: { initialWorkers: any[] 
 
   return (
     <>
-      <div className="panel" style={{ marginBottom: '24px', display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div style={{ flex: 2, position: 'relative' }}>
-          <svg style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input 
-            type="text" 
-            placeholder="Search workers by name or phone..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ width: '100%', padding: '12px 12px 12px 40px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '8px' }}
-          />
-        </div>
-        
-        <div style={{ flex: 1, display: 'flex', gap: '12px' }}>
-          <select 
-            value={roleFilter} 
-            onChange={(e) => setRoleFilter(e.target.value)}
-            style={{ flex: 1, padding: '12px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '8px' }}
-          >
-            <option value="ALL">All Roles</option>
-            {roles.map(role => (
-              <option key={role} value={role}>{role}</option>
-            ))}
-          </select>
+      <div className="panel" style={{ marginBottom: '24px' }}>
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ flex: 2, position: 'relative' }}>
+            <svg style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }} width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input 
+              type="text" 
+              className="input"
+              placeholder="Search workers by name or phone..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ paddingLeft: '40px' }}
+            />
+          </div>
+          
+          <div style={{ flex: 1, display: 'flex', gap: '12px' }}>
+            <select 
+              value={roleFilter} 
+              onChange={(e) => setRoleFilter(e.target.value)}
+              className="input"
+            >
+              <option value="ALL">All Roles</option>
+              {roles.map(role => (
+                <option key={role} value={role}>{role}</option>
+              ))}
+            </select>
 
-          <select 
-            value={statusFilter} 
-            onChange={(e) => setStatusFilter(e.target.value)}
-            style={{ flex: 1, padding: '12px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '8px' }}
-          >
-            <option value="ACTIVE">Active Staff</option>
-            <option value="INACTIVE">Archived</option>
-            <option value="ALL">Show All Status</option>
-          </select>
+            <select 
+              value={statusFilter} 
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="input"
+            >
+              <option value="ALL">All Staff</option>
+              <option value="ACTIVE">Active Only</option>
+              <option value="INACTIVE">Archived</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -87,23 +90,14 @@ export default function WorkerTable({ initialWorkers }: { initialWorkers: any[] 
                   <tr key={worker.id}>
                     <td style={{ fontWeight: 500 }}>{worker.name}</td>
                     <td>
-                      <span 
-                        style={{
-                          padding: '4px 12px',
-                          background: worker.status === 'INACTIVE' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(255, 255, 255, 0.05)',
-                          border: worker.status === 'INACTIVE' ? '1px solid var(--danger)' : '1px solid var(--panel-border)',
-                          color: worker.status === 'INACTIVE' ? 'var(--danger)' : 'inherit',
-                          borderRadius: '6px',
-                          fontSize: '0.75rem'
-                        }}
-                      >
+                      <span className={`badge ${worker.status === 'INACTIVE' ? 'badge-inactive' : 'badge-active'}`}>
                         {worker.status === 'INACTIVE' ? 'INACTIVE' : (worker.role || 'Unspecified')}
                       </span>
                     </td>
                     <td style={{ color: 'var(--text-secondary)' }}>{worker.phone || 'N/A'}</td>
-                    <td>INR {worker.dailyWage.toLocaleString()}</td>
+                    <td>₹{worker.dailyWage.toLocaleString()}</td>
                     <td style={{ color: totalAdvance > 0 ? 'var(--warning)' : 'inherit' }}>
-                      {totalAdvance > 0 ? `INR ${totalAdvance.toLocaleString()}` : '-'}
+                      {totalAdvance > 0 ? `₹${totalAdvance.toLocaleString()}` : '-'}
                     </td>
                     <td><a href={`/workers/${worker.id}`} style={{color: 'var(--accent-color)', fontWeight: 600}}>View Profile →</a></td>
                   </tr>

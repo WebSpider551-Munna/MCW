@@ -14,7 +14,7 @@ export async function addAdjustment(workerId: string, amount: number, reason: st
     }
   })
 
-  await logActivity('ADJUSTMENT_CREATED', `Manual adjustment of INR ${amount} for ${adj.worker.name} (${reason})`)
+  await logActivity('ADJUSTMENT_CREATED', `Manual adjustment of ₹${amount} for ${adj.worker.name} (${reason})`)
   revalidatePath(`/workers/${workerId}`)
   revalidatePath('/payroll')
 }
@@ -25,7 +25,7 @@ export async function deleteAdjustment(workerId: string, adjustmentId: string) {
     include: { worker: true }
   })
 
-  await logActivity('ADJUSTMENT_DELETED', `Manual adjustment of INR ${adj.amount} for ${adj.worker.name} was removed.`)
+  await logActivity('ADJUSTMENT_DELETED', `Manual adjustment of ₹${adj.amount} for ${adj.worker.name} was removed.`)
   revalidatePath(`/workers/${workerId}`)
   revalidatePath('/payroll')
 }

@@ -1,12 +1,9 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
 }
 
@@ -59,6 +56,7 @@ model Worker {
   attendance      Attendance[]
   advances        WorkerAdvance[]
   adjustments     ManualAdjustment[]
+  payments        WorkerPayment[]
 }
 
 model Attendance {
@@ -80,6 +78,20 @@ model WorkerAdvance {
   date            DateTime @default(now())
   amount          Float
   description     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model WorkerPayment {
+  id              String   @id @default(cuid())
+  workerId        String
+  worker          Worker   @relation(fields: [workerId], references: [id])
+  date            DateTime @default(now())
+  netPayDue       Float    @default(0) // snapshot of amount due before this payment
+  amountPaid      Float
+  balanceAmount   Float    // snapshot of remaining balance after this payment
+  paymentMode     String   // UPI, CASH, BANK_TRANSFER
+  remarks         String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
@@ -110,6 +122,8 @@ model AuditLog {
   id              String   @id @default(cuid())
   action          String   // e.g. "ADVANCE_CREATED", "WORKLOG_DELETED"
   details         String   // Stringified JSON or detailed message
+  userId          String?
+  username        String?
   timestamp       DateTime @default(now())
 }
 

@@ -48,7 +48,7 @@ export default function AddProjectButton() {
                   <input name="unit" type="text" defaultValue="MT" required style={{ padding: '12px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '6px' }} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-                  <label style={{ fontSize: '0.875rem' }}>Rate per Unit (INR)</label>
+                  <label style={{ fontSize: '0.875rem' }}>Rate per Unit (₹)</label>
                   <input name="ratePerUnit" type="number" step="0.01" required style={{ padding: '12px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '6px' }} />
                 </div>
               </div>

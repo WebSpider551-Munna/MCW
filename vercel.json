@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "builds": [{
+    "src": "next.config.ts",
+    "use": "@vercel/next"
+  }],
+  "env": {
+    "DATABASE_URL": "sqlserver://my-db-host;database=MothilalDB;integratedSecurity=false;encrypt=true;trustServerCertificate=true;user=admin;password=YOUR_PASSWORD"
+  }
+}

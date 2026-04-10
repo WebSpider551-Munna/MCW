@@ -23,7 +23,7 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
       <div className="panel-header">
         <div>
           <h1 style={{ fontSize: '2rem', marginBottom: '8px' }}>{project.name}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Client: {project.client.name} | Contract Rate: INR {project.ratePerUnit.toLocaleString()} / {project.unit}</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Client: {project.client.name} | Contract Rate: ₹{project.ratePerUnit.toLocaleString()} / {project.unit}</p>
         </div>
         <a href="/projects" className="btn">← Back</a>
       </div>

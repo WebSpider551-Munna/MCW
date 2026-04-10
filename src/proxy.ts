@@ -4,7 +4,7 @@ import { decrypt } from "./lib/auth";
 /**
  * Global authentication middleware for Next.js 16+
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // 1. Allow public routes/assets

@@ -74,7 +74,7 @@ export default function AdvanceLedgerRow({ workerId, adv }: { workerId: string, 
   return (
     <tr key={adv.id}>
       <td>{new Date(adv.date).toLocaleDateString()}</td>
-      <td style={{ fontWeight: 'bold', color: 'var(--warning)' }}>INR {adv.amount.toLocaleString()}</td>
+      <td style={{ fontWeight: 'bold', color: 'var(--warning)' }}>₹{adv.amount.toLocaleString()}</td>
       <td style={{ color: 'var(--text-secondary)' }}>{adv.description}</td>
       <td style={{ textAlign: 'right' }}>
         <button

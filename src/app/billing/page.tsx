@@ -41,41 +41,54 @@ export default async function ClientBillingPage() {
   }))
 
   const totalBilling = billingData.reduce((sum: number, d: any) => sum + d.invoiceTotal, 0)
-  const monthName = now.toLocaleString('default', { month: 'long', year: 'numeric' })
-  const invoiceId = `INV-${now.getFullYear()}${String(now.getMonth()+1).padStart(2, '0')}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`
+  const monthName = now.toLocaleString('default', { month: 'short', year: 'numeric' })
+  const invoiceId = `INV-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`
 
   return (
     <>
       {/* Letterhead (Print Only) */}
+      {/* Letterhead (Print Only) */}
       <div className="print-only letterhead">
-        <h1>MOTHILAL FABRICATION & ERECTION WORKS</h1>
-        <h4>( Mechanical Contractual Works )</h4>
-        <p>Main Office Address Placeholder, Industrial Area Phase 1, Generic City, 123456</p>
-        <div className="contact-line">Contact: +91-9999999999 | Email: contact@mothilal-generic.in</div>
-        <div style={{ marginTop: '32px', textAlign: 'left', display: 'flex', justifyContent: 'space-between' }}>
-          <div>
-            <strong>STATEMENT OF WORK & BILLING</strong>
-            <div>Billing Period: {monthName}</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', fontSize: '0.9rem', marginBottom: '20px' }}>
+          <div style={{ textAlign: 'left', fontWeight: 600 }}>
+            Reg.No: 28-013-21-04920
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <strong>Invoice #: {invoiceId}</strong>
-            <div>Date: {now.toLocaleDateString()}</div>
+          <div style={{ textAlign: 'right', fontWeight: 500 }}>
+            <div>Contact: +91-9908334382, 9553625011</div>
+            <div>Email: mothilal.d@gmail.com</div>
+          </div>
+        </div>
+
+        <div style={{ textAlign: 'center', marginBottom: '16px' }}>
+          <h1 style={{ fontSize: '24pt', margin: '0 0 4px 0' }}>M/s MOTHILAL FABRICATION & ERECTION WORKS</h1>
+          <h4 style={{ fontSize: '12pt', fontWeight: 500, margin: 0 }}>(All Types of Piping Structural Equipments Fabrication & Erectin Works)</h4>
+        </div>
+
+        <div style={{ borderTop: '2px solid black', margin: '16px 0' }}></div>
+
+        <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+          <h3 style={{ fontSize: '16pt', fontWeight: 800, textTransform: 'uppercase', margin: '0 0 12px 0' }}>PROFORMA INVOICE</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', fontSize: '11pt', fontWeight: 600 }}>
+            <div style={{ textAlign: 'left' }}>Billing Period: {monthName}</div>
+            <div style={{ textAlign: 'right' }}>Date: {now.toLocaleDateString()}</div>
           </div>
         </div>
       </div>
 
-      <div className="panel-header no-print">
-        <div>
-          <h1 style={{ fontSize: '2rem', marginBottom: '8px' }}>Client Work Invoicing</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Billable revenue summary for {monthName}</p>
-        </div>
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <ExportCSVButton 
-            filename={`Billing_${monthName.replace(' ', '_')}.csv`} 
-            headers={['Client', 'Project', 'WorkDone', 'Unit', 'Rate', 'TotalValue']} 
-            data={csvData} 
-          />
-          <PrintButton />
+      <div className="welcome-hero no-print">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h1>Client Work Invoicing</h1>
+            <p>Billable revenue summary for {monthName}</p>
+          </div>
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <ExportCSVButton
+              filename={`Billing_${monthName.replace(' ', '_')}.csv`}
+              headers={['Client', 'Project', 'WorkDone', 'Unit', 'Rate', 'TotalValue']}
+              data={csvData}
+            />
+            <PrintButton />
+          </div>
         </div>
       </div>
 
@@ -99,23 +112,33 @@ export default async function ClientBillingPage() {
                 <td style={{ fontWeight: 600 }}>{data.project.client.name}</td>
                 <td>{data.project.name}</td>
                 <td>{data.totalMT.toLocaleString()} {data.project.unit}</td>
-                <td style={{ color: 'var(--text-secondary)' }}>INR {data.project.ratePerUnit.toLocaleString()} / {data.project.unit}</td>
-                <td style={{ fontWeight: 600, color: 'var(--success)' }} className="print-color-black">INR {data.invoiceTotal.toLocaleString()}</td>
+                <td style={{ color: 'var(--text-secondary)' }}>₹{data.project.ratePerUnit.toLocaleString()} / {data.project.unit}</td>
+                <td style={{ fontWeight: 600, color: 'var(--success)' }} className="print-color-black">₹{data.invoiceTotal.toLocaleString()}</td>
               </tr>
             ))}
           </tbody>
         </table>
 
         <div className="summary-banner print-margin-top">
-          <span style={{ fontWeight: 600, color: 'var(--text-secondary)' }} className="print-color-black">Total Expected Revenue:</span>
-          <span style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--success)' }} className="print-color-black">INR {totalBilling.toLocaleString()}</span>
+          <span className="stat-label print-color-black">TOTAL BILL AMOUNT:</span>
+          <span className="stat-value print-color-black" style={{ color: 'var(--success)' }}>₹{totalBilling.toLocaleString()}</span>
         </div>
-        
-        <div className="print-only" style={{ marginTop: '80px', display: 'flex', justifyContent: 'flex-end' }}>
-          <div style={{ textAlign: 'center', width: '250px' }}>
-            <div style={{ borderBottom: '1px solid black', height: '40px' }}></div>
-            <div style={{ marginTop: '8px', fontWeight: 'bold' }}>Authorized Signatory</div>
-            <div style={{ fontSize: '0.8rem' }}>Mothilal Fabrication & Erection Works</div>
+
+        {/* Signature (Print Only) */}
+        <div className="print-only">
+          <div style={{ marginTop: '60px', marginBottom: '100px', display: 'flex', justifyContent: 'flex-end', width: '100%' }}>
+            <div style={{ textAlign: 'center', width: '300px' }}>
+              <div style={{ borderBottom: '1px solid black', height: '60px' }}></div>
+              <div style={{ marginTop: '12px', fontWeight: 800, fontSize: '11pt' }}>Authorized Signatory</div>
+              <div style={{ fontSize: '10pt', fontWeight: 600, marginTop: '4px' }}>Mothilal Fabrication & Erection Works</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer (Print Only) */}
+        <div className="print-only print-footer">
+          <div style={{ borderTop: '3px solid black', paddingTop: '12px', textAlign: 'center', fontSize: '10pt', color: '#000', fontWeight: 500 }}>
+            H.No:5-4-11, Gandhi Nagar, Navabharat, Palwancha(M), Bhadradri Kothagudem - 507154
           </div>
         </div>
       </div>

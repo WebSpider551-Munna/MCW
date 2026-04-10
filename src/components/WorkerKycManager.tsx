@@ -22,7 +22,7 @@ export default function WorkerKycManager({ worker }: { worker: any }) {
 
   if (!isEditing && hasData) {
     return (
-      <div style={{ paddingTop: '24px', borderTop: '1px solid var(--panel-border)' }}>
+      <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
           <h3 style={{ margin: 0 }}>Payment & KYC Details</h3>
           <button onClick={() => setIsEditing(true)} className="btn" style={{ fontSize: '0.75rem', padding: '4px 12px' }}>
@@ -73,7 +73,7 @@ export default function WorkerKycManager({ worker }: { worker: any }) {
 
   // Edit Mode or No Data Yet
   return (
-    <div style={{ paddingTop: '24px', borderTop: '1px solid var(--panel-border)' }}>
+    <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
         <h3 style={{ margin: 0 }}>{hasData ? 'Edit KYC Details' : 'Payment & KYC Details'}</h3>
         {hasData && (

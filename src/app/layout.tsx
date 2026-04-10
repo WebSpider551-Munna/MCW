@@ -10,6 +10,7 @@ const outfit = Outfit({
   variable: "--font-body",
 });
 
+import { getSession } from '../lib/auth';
 import ConditionalWrapper from '../components/ConditionalWrapper';
 
 export const metadata: Metadata = {
@@ -17,11 +18,12 @@ export const metadata: Metadata = {
   description: "Enterprise Operations Management System",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await getSession();
 
   return (
     <html lang="en" className={`${outfit.variable}`}>
@@ -29,7 +31,7 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>
       <body>
-        <ConditionalWrapper>
+        <ConditionalWrapper username={session?.user?.username}>
           {children}
         </ConditionalWrapper>
       </body>

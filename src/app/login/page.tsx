@@ -1,19 +1,13 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import { login, seedAdmin } from '../actions/auth'
 
-/**
- * Premium Industrial-Themed Login Page
- * Background: Dark Charcoal
- * Accent: Deep Indigo / Construction Orange
- */
 export default function LoginPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showSeed, setShowSeed] = useState(false)
 
-  // One-time seed helper for new setup
   const handleSeed = async () => {
     const res = await seedAdmin()
     alert(res.message)
@@ -27,7 +21,7 @@ export default function LoginPage() {
 
     const formData = new FormData(e.currentTarget)
     const res = await login(formData)
-    
+
     if (res?.error) {
       setError(res.error)
       setLoading(false)
@@ -35,113 +29,113 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-container" style={{ 
-      minHeight: '100vh', 
-      display: 'flex', 
-      alignItems: 'center', 
-      justifyContent: 'center', 
-      background: 'var(--bg-color)',
-      padding: '24px'
-    }}>
-      <div className="login-card panel" style={{ 
-        width: '100%', 
-        maxWidth: '420px', 
-        padding: '48px 40px', 
-        textAlign: 'center',
-        border: '1px solid var(--panel-border)',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)'
-      }}>
-        <div className="brand-logo" style={{ 
-          width: '64px', 
-          height: '64px', 
-          margin: '0 auto 32px', 
-          background: 'var(--accent-color)', 
-          borderRadius: '12px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          color: 'white',
-          fontWeight: 800,
-          fontSize: '1.5rem',
-          transform: 'rotate(-5deg)'
-        }}>
-          MCW
-        </div>
+    <>
+      {/* Animated background */}
+      <div className="login-bg" />
 
-        <h1 style={{ fontSize: '1.75rem', marginBottom: '8px' }}>Operational Access</h1>
-        <p style={{ color: 'var(--text-secondary)', marginBottom: '40px' }}>Mothilal Fabrication & Erection Works</p>
+      <div className="login-container">
+        <div className="login-card">
+          {/* Logo */}
+          <div className="login-logo">MCW</div>
 
-        <form onSubmit={handleSubmit} style={{ textAlign: 'left' }}>
-          <div style={{ marginBottom: '20px' }}>
-            <label style={{ display: 'block', fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>Username</label>
-            <input 
-              name="username" 
-              type="text" 
-              required 
-              placeholder="e.g. admin"
-              style={{ 
-                width: '100%', 
-                padding: '14px', 
-                background: 'rgba(255, 255, 255, 0.03)', 
-                border: '1px solid var(--panel-border)', 
-                color: 'white', 
-                borderRadius: '8px' 
-              }} 
-            />
-          </div>
-
-          <div style={{ marginBottom: '32px' }}>
-            <label style={{ display: 'block', fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '8px' }}>Password</label>
-            <input 
-              name="password" 
-              type="password" 
-              required 
-              style={{ 
-                width: '100%', 
-                padding: '14px', 
-                background: 'rgba(255, 255, 255, 0.03)', 
-                border: '1px solid var(--panel-border)', 
-                color: 'white', 
-                borderRadius: '8px' 
-              }} 
-            />
-          </div>
-
-          {error && <p style={{ color: 'var(--danger)', fontSize: '0.875rem', marginBottom: '24px', textAlign: 'center' }}>{error}</p>}
-
-          <button 
-            type="submit" 
-            disabled={loading}
-            className="btn btn-primary" 
-            style={{ width: '100%', justifyContent: 'center', padding: '16px', fontSize: '1rem' }}
-          >
-            {loading ? 'Authenticating...' : 'Sign In to Management'}
-          </button>
-        </form>
-
-        <div style={{ marginTop: '48px', paddingTop: '32px', borderTop: '1px solid var(--panel-border)' }}>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
-            System ID: 002-FAB-PRO
-            <br />
-            &copy; 2026 MCW Industrial Solutions
+          {/* Heading */}
+          <h1 className="login-title">welcome</h1>
+          <p className="login-subtitle">
+            Mothilal Fabrication &amp; Erection Works
           </p>
-          
-          {/* Hidden/Developer Help */}
-          <div style={{ marginTop: '16px' }}>
-            <button 
-              onClick={() => setShowSeed(prev => !prev)}
-              style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.05)', cursor: 'default', fontSize: '0.6rem' }}
-            >
-              Setup Options
-            </button>
-            {showSeed && (
-              <div style={{ marginTop: '8px' }}>
-                <button onClick={handleSeed} className="btn" style={{ fontSize: '0.7rem', padding: '4px 8px' }}>Initialize Admin User</button>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} style={{ textAlign: 'left' }}>
+            {/* Username */}
+            <div className="login-input-group">
+              <label className="label" htmlFor="login-username">Username</label>
+              <div className="login-input-wrapper">
+                <input
+                  id="login-username"
+                  name="username"
+                  type="text"
+                  required
+                  placeholder="e.g. admin"
+                  autoComplete="username"
+                  className="login-input"
+                />
+                <svg className="login-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Password */}
+            <div className="login-input-group">
+              <label className="label" htmlFor="login-password">Password</label>
+              <div className="login-input-wrapper">
+                <input
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  required
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  className="login-input"
+                />
+                <svg className="login-input-icon" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Error */}
+            {error && (
+              <div className="login-error" role="alert">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" style={{ display: 'inline', marginRight: '6px', verticalAlign: 'middle' }}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {error}
               </div>
             )}
+
+            {/* Submit */}
+            <button
+              id="login-submit"
+              type="submit"
+              disabled={loading}
+              className="login-btn"
+            >
+              {loading ? (
+                <>
+                  <span className="spinner-small" style={{ display: 'inline-block', marginRight: '8px', verticalAlign: 'middle' }} />
+                  Authenticating…
+                </>
+              ) : (
+                'Sign In to Management'
+              )}
+            </button>
+          </form>
+
+          {/* Footer */}
+          <div className="login-footer">
+            <div>System ID: 002-FAB-PRO</div>
+            <div>&copy; 2026 MCW Industrial Solutions</div>
+
+            {/* Hidden dev helper */}
+            <div style={{ marginTop: '12px' }}>
+              <button
+                onClick={() => setShowSeed(prev => !prev)}
+                style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.04)', cursor: 'default', fontSize: '0.6rem' }}
+              >
+                Setup Options
+              </button>
+              {showSeed && (
+                <div style={{ marginTop: '8px' }}>
+                  <button onClick={handleSeed} className="btn btn-secondary" style={{ fontSize: '0.7rem', padding: '4px 10px' }}>
+                    Initialize Admin User
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }

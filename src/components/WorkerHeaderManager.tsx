@@ -38,7 +38,7 @@ export default function WorkerHeaderManager({ worker }: { worker: any }) {
               <input name="phone" type="text" defaultValue={worker.phone || ''} style={{ padding: '10px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '6px' }} />
             </div>
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ fontSize: '0.875rem' }}>Daily Wage (INR)</label>
+              <label style={{ fontSize: '0.875rem' }}>Daily Wage (₹)</label>
               <input name="dailyWage" type="number" step="1" defaultValue={worker.dailyWage} required style={{ padding: '10px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '6px' }} />
             </div>
           </div>
@@ -71,7 +71,7 @@ export default function WorkerHeaderManager({ worker }: { worker: any }) {
             )}
           </h1>
           <p style={{ color: 'var(--text-secondary)' }}>
-            Role: {worker.role || 'Unassigned'} | Phone: {worker.phone || 'N/A'} | Daily Wage: INR {worker.dailyWage.toLocaleString()}
+            Role: {worker.role || 'Unassigned'} | Phone: {worker.phone || 'N/A'} | Daily Wage: ₹{worker.dailyWage.toLocaleString()}
           </p>
         </div>
       </div>

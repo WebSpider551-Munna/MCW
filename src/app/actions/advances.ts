@@ -14,7 +14,7 @@ export async function addWorkerAdvance(workerId: string, amount: number, descrip
     }
   })
 
-  await logActivity('ADVANCE_CREATED', `Advance of INR ${amount} issued to ${advance.worker.name} (${description})`)
+  await logActivity('ADVANCE_CREATED', `Advance of ₹${amount} issued to ${advance.worker.name} (${description})`)
   revalidatePath(`/workers/${workerId}`)
 }
 
@@ -29,7 +29,7 @@ export async function updateWorkerAdvance(workerId: string, advanceId: string, a
     }
   })
 
-  await logActivity('ADVANCE_UPDATED', `Advance ID ${advanceId} for ${advance.worker.name} modified to INR ${amount}`)
+  await logActivity('ADVANCE_UPDATED', `Advance ID ${advanceId} for ${advance.worker.name} modified to ₹${amount}`)
   revalidatePath(`/workers/${workerId}`)
 }
 
@@ -39,6 +39,6 @@ export async function deleteWorkerAdvance(workerId: string, advanceId: string) {
     include: { worker: true }
   })
 
-  await logActivity('ADVANCE_DELETED', `Advance of INR ${advance.amount} for ${advance.worker.name} was removed from the ledger.`)
+  await logActivity('ADVANCE_DELETED', `Advance of ₹${advance.amount} for ${advance.worker.name} was removed from the ledger.`)
   revalidatePath(`/workers/${workerId}`)
 }

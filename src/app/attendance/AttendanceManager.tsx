@@ -40,14 +40,8 @@ export default function AttendanceManager({ workers, dayRecords, activeDateStr }
             value={activeDateStr} 
             max={todayStr}
             onChange={handleDateChange}
-            style={{ 
-              padding: '8px 16px', 
-              background: 'var(--bg-color)', 
-              color: 'var(--text-primary)', 
-              border: '1px solid var(--panel-border)',
-              borderRadius: '6px',
-              cursor: 'pointer'
-            }} 
+            className="input"
+            style={{ width: 'auto' }}
           />
         </div>
       </div>
@@ -72,11 +66,13 @@ export default function AttendanceManager({ workers, dayRecords, activeDateStr }
                   <td style={{ fontWeight: 500 }}>{worker.name}</td>
                   <td>{worker.role || 'Laborer'}</td>
                   <td>
-                    <span className={`badge-active`} style={
-                      status === 'NOT MARKED' ? { backgroundColor: 'transparent', color: 'var(--text-secondary)' } :
-                      status === 'ABSENT' ? { backgroundColor: 'rgba(239, 68, 68, 0.1)', color: 'var(--danger)' } :
-                      status === 'HALF_DAY' ? { backgroundColor: 'rgba(245, 158, 11, 0.1)', color: 'var(--warning)' } :
-                      {}
+                    <span className={`badge ${
+                      status === 'NOT MARKED' ? 'badge-inactive' :
+                      status === 'ABSENT' ? 'badge-inactive' : // or danger
+                      status === 'HALF_DAY' ? 'badge-warning' :
+                      'badge-active'
+                    }`} style={
+                      status === 'ABSENT' ? { backgroundColor: 'var(--danger-dim)', color: 'var(--danger)' } : {}
                     }>
                       {status}
                     </span>
@@ -86,22 +82,22 @@ export default function AttendanceManager({ workers, dayRecords, activeDateStr }
                       <button 
                         disabled={loadingId === worker.id}
                         onClick={() => handleMark(worker.id, 'PRESENT')}
-                        className="btn" 
-                        style={{ padding: '6px 12px', fontSize: '0.75rem', backgroundColor: 'var(--success)', color: 'white' }}>
-                        Mark Present
+                        className="btn btn-primary" 
+                        style={{ padding: '6px 12px', fontSize: '0.75rem' }}>
+                        Present
                       </button>
                       <button 
                         disabled={loadingId === worker.id}
                         onClick={() => handleMark(worker.id, 'HALF_DAY')}
-                        className="btn" 
-                        style={{ padding: '6px 12px', fontSize: '0.75rem', backgroundColor: 'var(--warning)', color: 'black' }}>
+                        className="btn btn-secondary" 
+                        style={{ padding: '6px 12px', fontSize: '0.75rem', color: 'var(--accent-2)' }}>
                         Half
                       </button>
                       <button 
                         disabled={loadingId === worker.id}
                         onClick={() => handleMark(worker.id, 'ABSENT')}
-                        className="btn" 
-                        style={{ padding: '6px 12px', fontSize: '0.75rem', backgroundColor: 'var(--danger)', color: 'white' }}>
+                        className="btn btn-danger" 
+                        style={{ padding: '6px 12px', fontSize: '0.75rem' }}>
                         Absent
                       </button>
                     </div>

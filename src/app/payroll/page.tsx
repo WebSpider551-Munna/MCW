@@ -3,8 +3,8 @@ import PrintButton from '../../components/PrintButton'
 import ExportCSVButton from '../../components/ExportCSVButton'
 import Link from 'next/link'
 
-export default async function PayrollPage({ searchParams }: { 
-  searchParams: Promise<{ month?: string, year?: string }> 
+export default async function PayrollPage({ searchParams }: {
+  searchParams: Promise<{ month?: string, year?: string }>
 }) {
   const sParams = await searchParams
   const now = new Date()
@@ -82,43 +82,56 @@ export default async function PayrollPage({ searchParams }: {
         </div>
       </div>
 
-      <div className="panel-header no-print" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '24px' }}>
-        <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="welcome-hero no-print">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '20px' }}>
           <div>
-            <h1 style={{ fontSize: '2rem', marginBottom: '8px' }}>Workforce Payroll</h1>
-            <p style={{ color: 'var(--text-secondary)' }}>Calculated results for <strong>{monthName}</strong></p>
+            <h1>Workforce Payroll</h1>
+            <p>Calculated results for <strong>{monthName}</strong></p>
           </div>
           <div style={{ display: 'flex', gap: '12px' }}>
-            <Link href={`/payroll/bulk-payslips?month=${month}&year=${year}`} className="btn btn-primary" style={{ color: 'white' }}>
-              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" style={{ marginRight: '8px' }}>
+            <Link href={`/payroll/bulk-payslips?month=${month}&year=${year}`} className="btn btn-primary">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
               </svg>
               Bulk Payslips
             </Link>
-            <ExportCSVButton 
-              filename={`Payroll_${monthName.replace(' ', '_')}.csv`} 
-              headers={['Worker', 'Role', 'Days', 'GrossPay', 'Advances', 'ManualAdjustment', 'NetPayout']} 
-              data={csvData} 
+            <ExportCSVButton
+              filename={`Payroll_${monthName.replace(' ', '_')}.csv`}
+              headers={['Worker', 'Role', 'Days', 'GrossPay', 'Advances', 'ManualAdjustment', 'NetPayout']}
+              data={csvData}
             />
             <PrintButton />
           </div>
         </div>
+      </div>
 
-        <form method="GET" style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', background: 'rgba(255,255,255,0.03)', padding: '16px', borderRadius: '8px', border: '1px solid var(--panel-border)' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Select Month</label>
-            <select name="month" defaultValue={month} style={{ padding: '8px 12px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '4px' }}>
+      <div className="panel no-print" style={{ marginBottom: '24px' }}>
+        <form method="GET" style={{ display: 'flex', gap: '16px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '140px' }}>
+            <label className="label">Select Month</label>
+            <select name="month" defaultValue={month} className="input">
               {months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
             </select>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <label style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Select Year</label>
-            <select name="year" defaultValue={year} style={{ padding: '8px 12px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '4px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: '140px' }}>
+            <label className="label">Select Year</label>
+            <select name="year" defaultValue={year} className="input">
               {years.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
-          <button type="submit" className="btn" style={{ padding: '8px 24px' }}>Update View</button>
+          <button type="submit" className="btn btn-secondary" style={{ height: '42px' }}>Update View</button>
         </form>
+      </div>
+
+      <div className="dashboard-grid no-print">
+        <div className="stat-card accent-indigo">
+          <div className="stat-label">Total Gross Liability</div>
+          <div className="stat-value">₹{totalPayrollGross.toLocaleString()}</div>
+        </div>
+        <div className="stat-card accent-emerald">
+          <div className="stat-label">Net Payout Releasing</div>
+          <div className="stat-value">₹{totalPayrollNet.toLocaleString()}</div>
+        </div>
       </div>
 
       <div className="panel print-panel">
@@ -155,38 +168,39 @@ export default async function PayrollPage({ searchParams }: {
                   <div>{data.effectiveDays} Days</div>
                 </td>
                 <td>
-                  <div style={{ fontWeight: 500 }}>INR {data.grossPay.toLocaleString()}</div>
+                  <div style={{ fontWeight: 500 }}>₹{data.grossPay.toLocaleString()}</div>
                   <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
-                    ( {data.effectiveDays} Days @ INR {data.worker.dailyWage.toLocaleString()} )
+                    ( {data.effectiveDays} Days @ ₹{data.worker.dailyWage.toLocaleString()} )
                   </div>
                 </td>
                 <td>
                   <div style={{ color: data.totalAdvances > 0 ? 'var(--danger)' : 'var(--text-secondary)' }}>
-                    Advances: {data.totalAdvances > 0 ? `- INR ${data.totalAdvances.toLocaleString()}` : 'None'}
+                    Advances: {data.totalAdvances > 0 ? `- ₹${data.totalAdvances.toLocaleString()}` : 'None'}
                   </div>
                   <div style={{ fontSize: '0.8rem', color: data.totalAdjustments !== 0 ? (data.totalAdjustments < 0 ? 'var(--danger)' : 'var(--success)') : 'var(--text-secondary)' }}>
-                    Adjustments: {data.totalAdjustments === 0 ? 'None' : (data.totalAdjustments < 0 ? `- INR ${Math.abs(data.totalAdjustments)}` : `+ INR ${data.totalAdjustments}`)}
+                    Adjustments: {data.totalAdjustments === 0 ? 'None' : (data.totalAdjustments < 0 ? `- ₹${Math.abs(data.totalAdjustments)}` : `+ ₹${data.totalAdjustments}`)}
                   </div>
                 </td>
                 <td style={{ textAlign: 'right', fontWeight: data.netPay < 0 ? '500' : '800', color: data.netPay < 0 ? 'var(--danger)' : 'var(--text-primary)' }} className="print-color-black">
-                  {data.netPay < 0 ? `Negative: INR ${Math.abs(data.netPay)}` : `INR ${data.netPay.toLocaleString()}`}
+                  {data.netPay < 0 ? `Negative: ₹${Math.abs(data.netPay)}` : `₹${data.netPay.toLocaleString()}`}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
 
-        <div className="summary-banner print-margin-top" style={{ backgroundColor: 'rgba(255, 255, 255, 0.02)' }}>
+        <div className="summary-banner print-margin-top">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }} className="print-color-black">Total Gross Liabilities: INR {totalPayrollGross.toLocaleString()}</span>
+            <span className="stat-label print-color-black">Total Gross Liabilities:</span>
+            <span className="stat-value" style={{ fontSize: '1rem' }}>₹{totalPayrollGross.toLocaleString()}</span>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px' }} className="print-color-black">Total Net Payout Releasing</div>
-            <div style={{ fontSize: '1.75rem', fontWeight: 800 }} className="print-color-black">INR {totalPayrollNet.toLocaleString()}</div>
+            <div className="stat-label print-color-black">Total Net Payout Releasing</div>
+            <div className="stat-value print-color-black">₹{totalPayrollNet.toLocaleString()}</div>
           </div>
         </div>
-        
-        <div className="print-only" style={{ marginTop: '80px', display: 'flex', justifyContent: 'flex-end' }}>
+
+        <div className="print-only print-flex" style={{ marginTop: '80px', justifyContent: 'flex-end' }}>
           <div style={{ textAlign: 'center', width: '250px' }}>
             <div style={{ borderBottom: '1px solid black', height: '40px' }}></div>
             <div style={{ marginTop: '8px', fontWeight: 'bold' }}>Authorized Signatory</div>

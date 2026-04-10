@@ -33,20 +33,22 @@ export default async function AttendancePage({ searchParams }: { searchParams: {
 
   return (
     <>
-      <div className="panel-header">
-        <div>
-          <h1 style={{ fontSize: '2rem', marginBottom: '8px' }}>Daily Attendance</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Log presence for payroll calculations.</p>
+      <div className="welcome-hero">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h1>Daily Attendance</h1>
+            <p>Log presence for payroll calculations.</p>
+          </div>
         </div>
       </div>
 
       <div className="dashboard-grid">
-        <div className="stat-card">
-          <div className="stat-title">Present on {activeDateStr}</div>
+        <div className="stat-card accent-emerald">
+          <div className="stat-label">Present on {activeDateStr}</div>
           <div className="stat-value">{dayRecords.filter((r: any) => r.status === 'PRESENT' || r.status === 'HALF_DAY').length}</div>
         </div>
-        <div className="stat-card">
-          <div className="stat-title">Absent</div>
+        <div className="stat-card accent-amber">
+          <div className="stat-label">Absent</div>
           <div className="stat-value" style={{ color: 'var(--danger)' }}>{dayRecords.filter((r: any) => r.status === 'ABSENT').length}</div>
         </div>
       </div>

@@ -6,13 +6,19 @@ import AppWrapper from './AppWrapper';
 import Sidebar from './Sidebar';
 import Breadcrumbs from './Breadcrumbs';
 
-export default function ConditionalWrapper({ children }: { children: React.ReactNode }) {
+export default function ConditionalWrapper({ 
+  children, 
+  username 
+}: { 
+  children: React.ReactNode, 
+  username?: string 
+}) {
   const pathname = usePathname();
   const isLogin = pathname === '/login';
   return isLogin ? (
     <>{children}</>
   ) : (
-    <AppWrapper sidebar={<Sidebar />}> 
+    <AppWrapper sidebar={<Sidebar />} username={username}> 
       <Breadcrumbs />
       {children}
     </AppWrapper>

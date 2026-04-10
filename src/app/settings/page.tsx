@@ -2,20 +2,39 @@ import { PrismaClient } from '@prisma/client'
 import BackupSection from '../../components/BackupSection'
 import ChangePasswordForm from '../../components/ChangePasswordForm'
 
+import { getSession } from '../../lib/auth'
+import { redirect } from 'next/navigation'
+
 const prisma = new PrismaClient()
 
 export default async function SettingsPage() {
-  const auditLogs = await (prisma as any).auditLog.findMany({
-    orderBy: { timestamp: 'desc' },
-    take: 50
-  })
+  const session = await getSession()
+  if (!session || session.user.role !== 'ADMIN') {
+    redirect('/')
+  }
+
+  const [auditLogs, users] = await Promise.all([
+    (prisma as any).auditLog.findMany({
+      orderBy: { timestamp: 'desc' },
+      take: 50
+    }),
+    (prisma as any).user.findMany({
+      select: { id: true, username: true, role: true },
+      orderBy: [
+        { role: 'asc' }, // This puts ADMIN before SUPERVISOR (A < S)
+        { username: 'asc' }
+      ]
+    })
+  ])
 
   return (
     <div className="settings-page">
-      <div className="panel-header">
-        <div>
-          <h1 style={{ fontSize: '2rem', marginBottom: '8px' }}>Administrative Control</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>System configuration, Audit trails, and Data safety.</p>
+      <div className="welcome-hero">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h1>Administrative Control</h1>
+            <p>System configuration, Audit trails, and Data safety.</p>
+          </div>
         </div>
       </div>
 
@@ -34,7 +53,7 @@ export default async function SettingsPage() {
             <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '24px' }}>
               Maintain secure access to your management platform.
             </p>
-            <ChangePasswordForm />
+            <ChangePasswordForm users={users} />
           </div>
 
           <div className="panel">
@@ -63,25 +82,29 @@ export default async function SettingsPage() {
               <tr>
                 <th>Timestamp</th>
                 <th>Operation</th>
+                <th>User</th>
                 <th>Details</th>
               </tr>
             </thead>
             <tbody>
               {auditLogs.length === 0 ? (
-                <tr><td colSpan={3}>No activities recorded yet.</td></tr>
+                <tr><td colSpan={4}>No activities recorded yet.</td></tr>
               ) : auditLogs.map((log: any) => (
                 <tr key={log.id}>
-                  <td style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                  <td style={{ fontSize: '0.75rem', color: 'var(--text-3)', whiteSpace: 'nowrap' }}>
                     {log.timestamp.toLocaleString()}
                   </td>
                   <td>
                     <span className="badge-active" style={{ 
                       fontSize: '0.7rem', 
-                      backgroundColor: log.action.includes('DELETED') ? 'rgba(239, 68, 68, 0.1)' : 'rgba(255, 87, 34, 0.1)',
-                      color: log.action.includes('DELETED') ? 'var(--danger)' : 'var(--accent-color)'
+                      backgroundColor: log.action.includes('DELETED') ? 'var(--danger-dim)' : 'var(--accent-dim)',
+                      color: log.action.includes('DELETED') ? 'var(--danger)' : 'var(--accent)'
                     }}>
                       {log.action}
                     </span>
+                  </td>
+                  <td style={{ fontSize: '0.875rem', color: 'var(--text-2)', fontWeight: 600 }}>
+                    {log.username || 'N/A'}
                   </td>
                   <td style={{ fontSize: '0.875rem' }}>{log.details}</td>
                 </tr>

@@ -19,30 +19,34 @@ export default function ProjectTable({ initialProjects }: { initialProjects: any
 
   return (
     <>
-      <div className="panel" style={{ marginBottom: '24px', display: 'flex', gap: '16px', alignItems: 'center' }}>
-        <div style={{ flex: 1, position: 'relative' }}>
-          <svg style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-secondary)' }} width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input 
-            type="text" 
-            placeholder="Search projects or clients..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ width: '100%', padding: '12px 12px 12px 40px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '8px' }}
-          />
+      <div className="panel" style={{ marginBottom: '24px' }}>
+        <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ flex: 1, position: 'relative' }}>
+            <svg style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-3)' }} width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input 
+              type="text" 
+              className="input"
+              placeholder="Search projects or clients..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              style={{ paddingLeft: '40px' }}
+            />
+          </div>
+          
+          <select 
+            value={statusFilter} 
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="input"
+            style={{ width: '200px' }}
+          >
+            <option value="ACTIVE">Active Projects</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="ON HOLD">On Hold</option>
+            <option value="ALL">Show All</option>
+          </select>
         </div>
-        
-        <select 
-          value={statusFilter} 
-          onChange={(e) => setStatusFilter(e.target.value)}
-          style={{ width: '200px', padding: '12px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '8px' }}
-        >
-          <option value="ACTIVE">Active Projects</option>
-          <option value="COMPLETED">Completed</option>
-          <option value="ON HOLD">On Hold</option>
-          <option value="ALL">Show All</option>
-        </select>
       </div>
 
       <div className="panel">
@@ -74,17 +78,17 @@ export default function ProjectTable({ initialProjects }: { initialProjects: any
                   <td>{project.client.name}</td>
                   <td style={{ fontWeight: 500 }}>{project.name}</td>
                   <td>{totalMT.toLocaleString()} MT</td>
-                  <td style={{ color: 'var(--success)' }}>INR {totalValue.toLocaleString()}</td>
+                  <td style={{ color: 'var(--success)' }}>₹{totalValue.toLocaleString()}</td>
                   <td>
                     <ProjectStatusSelect projectId={project.id} status={project.status} />
                   </td>
                   <td>
                     {project.status === 'COMPLETED' ? (
-                      <button className="btn" disabled style={{ padding: '6px 12px', opacity: 0.5, cursor: 'not-allowed' }}>
+                      <button className="btn" disabled style={{ opacity: 0.5, cursor: 'not-allowed' }}>
                         Locked
                       </button>
                     ) : (
-                      <a href={`/projects/${project.id}`} className="btn btn-primary" style={{ padding: '6px 12px' }}>
+                      <a href={`/projects/${project.id}`} className="btn btn-primary">
                         Log Work
                       </a>
                     )}

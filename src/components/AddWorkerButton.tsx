@@ -42,7 +42,7 @@ export default function AddWorkerButton() {
                   <input name="role" type="text" placeholder="e.g. Fitter, Welder" required style={{ padding: '12px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '6px' }} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
-                  <label style={{ fontSize: '0.875rem' }}>Daily Wage (INR)</label>
+                  <label style={{ fontSize: '0.875rem' }}>Daily Wage (₹)</label>
                   <input name="dailyWage" type="number" step="1" required style={{ padding: '12px', background: 'var(--bg-color)', border: '1px solid var(--panel-border)', color: 'white', borderRadius: '6px' }} />
                 </div>
               </div>

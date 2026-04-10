@@ -60,27 +60,46 @@ export async function seedAdmin() {
 }
 
 /**
- * Updates password for the current user.
+ * Updates password for a specific user (Admin only) or current user.
  */
-export async function changePassword(oldPass: string, newPass: string) {
+export async function changePassword(newPass: string, targetUserId?: string) {
   const session = await getSession()
   if (!session) throw new Error("Unauthorized")
 
-  const user = await (prisma as any).user.findUnique({
+  const currentUser = await (prisma as any).user.findUnique({
     where: { id: session.user.id }
   })
 
-  if (!user || !(await bcrypt.compare(oldPass, user.passwordHash))) {
-    return { error: "Incorrect current password." }
+  if (!currentUser) return { error: "Current user not found." }
+
+  // If targetUserId is provided, check if current user is ADMIN
+  const actualTargetId = targetUserId || currentUser.id
+  if (actualTargetId !== currentUser.id && currentUser.role !== 'ADMIN') {
+    return { error: "Insufficient permissions to change another user's password." }
   }
 
   const salt = await bcrypt.genSalt(10)
   const hash = await bcrypt.hash(newPass, salt)
 
   await (prisma as any).user.update({
-    where: { id: user.id },
+    where: { id: actualTargetId },
     data: { passwordHash: hash }
   })
+
+  // Log the action (Optional, but good for settings page audit log)
+  try {
+    const targetUser = await (prisma as any).user.findUnique({ where: { id: actualTargetId } })
+    await (prisma as any).auditLog.create({
+      data: {
+        action: 'PASSWORD_CHANGED',
+        userId: currentUser.id,
+        username: currentUser.username,
+        details: `Changed password for user: ${targetUser?.username || actualTargetId}`
+      }
+    })
+  } catch (err) {
+    console.error("Failed to log password change:", err)
+  }
 
   return { success: true }
 }

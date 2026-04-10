@@ -15,12 +15,14 @@ export default async function ProjectsPage() {
 
   return (
     <>
-      <div className="panel-header">
-        <div>
-          <h1 style={{ fontSize: '2rem', marginBottom: '8px' }}>Works & Projects</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Manage ongoing erections, demolitions, and view work accomplished.</p>
+      <div className="welcome-hero">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h1>Works & Projects</h1>
+            <p>Manage ongoing erections, demolitions, and view work accomplished.</p>
+          </div>
+          <AddProjectButton />
         </div>
-        <AddProjectButton />
       </div>
 
       <ProjectTable initialProjects={projects} />
