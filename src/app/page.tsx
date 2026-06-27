@@ -1,6 +1,5 @@
 import { getSession } from '../lib/auth'
 import prisma from '../lib/prisma'
-import AddProjectButton from '../components/AddProjectButton'
 import Link from 'next/link'
 
 export default async function Dashboard() {
@@ -24,6 +23,46 @@ export default async function Dashboard() {
 
   const mtDemolishedThisMonth = activeWorkLogs._sum.quantityCompleted || 0
 
+  const activeProjectsQuery = await prisma.project.findMany({
+    where: { status: 'ACTIVE' },
+    include: {
+      workLogs: {
+        where: { date: { gte: currentMonthStart, lt: nextMonthStart } }
+      }
+    }
+  })
+
+  const totalBilling = activeProjectsQuery.reduce((sum, p) => {
+    const totalMT = p.workLogs.reduce((acc, log) => acc + log.quantityCompleted, 0)
+    return sum + (totalMT * p.ratePerUnit)
+  }, 0)
+
+  const globalProjectsQuery = await prisma.project.findMany({
+    include: { workLogs: true }
+  })
+
+  const globalTotalBilling = globalProjectsQuery.reduce((sum, p) => {
+    const totalMT = p.workLogs.reduce((acc, log) => acc + log.quantityCompleted, 0)
+    return sum + (totalMT * p.ratePerUnit)
+  }, 0)
+
+  const totalReceiptsResult = await prisma.clientReceipt.aggregate({
+    _sum: { amount: true }
+  })
+  const totalReceived = totalReceiptsResult._sum.amount || 0
+
+  const totalOutstanding = globalTotalBilling - totalReceived
+
+  const formatCurrency = (amount: number) => {
+    return amount >= 100000 
+      ? `₹${(amount / 100000).toLocaleString('en-IN', { maximumFractionDigits: 2 })} Lakhs` 
+      : `₹${amount.toLocaleString('en-IN')}`
+  }
+
+  const billingDisplay = formatCurrency(totalBilling)
+  const receivedDisplay = formatCurrency(totalReceived)
+  const outstandingDisplay = formatCurrency(totalOutstanding)
+
   const recentProjects = await prisma.project.findMany({
     take: 5,
     orderBy: { createdAt: 'desc' },
@@ -39,11 +78,7 @@ export default async function Dashboard() {
       <div className="welcome-hero">
         <h1>Welcome back, {username.charAt(0).toUpperCase() + username.slice(1)}! 👋</h1>
         <p>
-          Here&apos;s your live overview for{' '}
-          <strong style={{ color: 'var(--accent-2)' }}>
-            {monthName} {now.getFullYear()}
-          </strong>
-          . Everything is running smoothly.
+          Here&apos;s your live overview. Everything is running smoothly.
         </p>
       </div>
 
@@ -74,7 +109,7 @@ export default async function Dashboard() {
         <div className="stat-card accent-amber anim-fade-up" style={{ animationDelay: '80ms' }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
             <div>
-              <div className="stat-label">Monthly Output (MT)</div>
+              <div className="stat-label">Total Work Done (MT)</div>
               <div className="stat-value">{mtDemolishedThisMonth.toLocaleString()}</div>
             </div>
             <div className="stat-icon amber">
@@ -111,13 +146,75 @@ export default async function Dashboard() {
             Monitoring attendance &amp; payout live
           </div>
         </div>
+        
+        {/* Total Bill Amount */}
+        <div className="stat-card anim-fade-up" style={{ animationDelay: '240ms', borderTop: '3px solid #8b5cf6' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div>
+              <div className="stat-label">Total Bill Amount</div>
+              <div className="stat-value" style={{ color: '#8b5cf6' }}>{billingDisplay}</div>
+            </div>
+            <div className="stat-icon" style={{ background: 'rgba(139,92,246,0.15)', color: '#8b5cf6' }}>
+              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+          <div className="stat-trend">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            Projected revenue for {monthName} {now.getFullYear()}
+          </div>
+        </div>
+
+        {/* Total Received */}
+        <div className="stat-card accent-emerald anim-fade-up" style={{ animationDelay: '320ms' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div>
+              <div className="stat-label">Total Received</div>
+              <div className="stat-value">{receivedDisplay}</div>
+            </div>
+            <div className="stat-icon emerald">
+              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+          <div className="stat-trend">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            Client receipts
+          </div>
+        </div>
+
+        {/* Total Outstanding */}
+        <div className="stat-card accent-amber anim-fade-up" style={{ animationDelay: '400ms' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            <div>
+              <div className="stat-label">Total Outstanding</div>
+              <div className="stat-value">{outstandingDisplay}</div>
+            </div>
+            <div className="stat-icon amber">
+              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+          <div className="stat-trend">
+            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            Global Billings - Receipts
+          </div>
+        </div>
       </div>
 
       {/* ── Recent Contracts Table ── */}
-      <div className="panel anim-fade-up" style={{ animationDelay: '240ms' }}>
+      <div className="panel anim-fade-up" style={{ animationDelay: '320ms' }}>
         <div className="panel-header">
           <h2 className="panel-title">Recent Contracts</h2>
-          <AddProjectButton />
         </div>
 
         <div className="table-wrapper">

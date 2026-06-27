@@ -907,6 +907,14 @@ button, input, select, textarea {
 .anim-fade-up   { animation: fadeUp  0.4s var(--ease) forwards; }
 .anim-fade-in   { animation: fadeIn  0.3s var(--ease) forwards; }
 
+/* ─── Global Date Pickers ───────────────────────────────── */
+::-webkit-calendar-picker-indicator {
+  filter: brightness(0) invert(1) !important;
+  opacity: 0.8;
+  cursor: pointer;
+}
+::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
 /* ─── Print ─────────────────────────────────────────────── */
 .print-only { display: none; }
 
@@ -969,6 +977,7 @@ button, input, select, textarea {
   .print-only  { display: block !important; }
   .print-flex  { display: flex !important; }
   .print-color-black { color: black !important; }
+  .print-box { border: 2px solid black !important; background-color: #f9fafb !important; padding: 16px !important; }
 
   .letterhead {
     text-align: center;

@@ -66,18 +66,16 @@ export default async function PayrollPage({ searchParams }: {
   return (
     <div className="payroll-report">
       <div className="print-only letterhead">
-        <h1>MOTHILAL FABRICATION & ERECTION WORKS</h1>
-        <h4>( Mechanical Contractual Works )</h4>
-        <p>Main Office Address Placeholder, Industrial Area Phase 1, Generic City, 123456</p>
-        <div className="contact-line">Contact: +91-9999999999 | Email: contact@mothilal-generic.in</div>
-        <div style={{ marginTop: '32px', textAlign: 'left', display: 'flex', justifyContent: 'space-between' }}>
+        <h1>M/s MOTHILAL FABRICATION & ERECTION WORKS</h1>
+        <h4>( Mechanical Contract Works, All types of Industrial Fabrication & Erection Works )</h4>
+        <div className="contact-line">Email: mothilal.d@gmail.com | Contact: +91-9908334382, 9553625011</div>
+        <div style={{ marginTop: '32px', textAlign: 'left', display: 'flex', justifyContent: 'space-between', borderBottom: '2px solid black', paddingBottom: '16px' }}>
           <div>
-            <strong>PAYROLL SUMMARY & SALARY DISBURSEMENT STATEMENT</strong>
-            <div>Payroll Period: {monthName}</div>
+            <strong style={{ fontSize: '1.2rem' }}>PAYROLL SUMMARY</strong>
+            <div style={{ marginTop: '4px' }}>Payroll Period: {monthName}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <strong>Reference #: {statementId}</strong>
-            <div>Date: {now.toLocaleDateString()}</div>
+            <div style={{ marginTop: '4px' }}>Date: {now.toLocaleDateString()}</div>
           </div>
         </div>
       </div>
@@ -156,7 +154,7 @@ export default async function PayrollPage({ searchParams }: {
                   <div className="print-small" style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span>{data.worker.status} | {data.worker.role || 'Laborer'}</span>
                     <span className="no-print">|</span>
-                    <Link href={`/workers/${data.worker.id}/payslip`} className="no-print" style={{ color: 'var(--accent-color)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <Link href={`/workers/${data.worker.id}/payslip?month=${month}&year=${year}&source=payroll`} className="no-print" style={{ color: 'var(--accent-color)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
@@ -189,14 +187,14 @@ export default async function PayrollPage({ searchParams }: {
           </tbody>
         </table>
 
-        <div className="summary-banner print-margin-top">
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-            <span className="stat-label print-color-black">Total Gross Liabilities:</span>
-            <span className="stat-value" style={{ fontSize: '1rem' }}>₹{totalPayrollGross.toLocaleString()}</span>
+        <div className="summary-banner print-margin-top print-box" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', breakInside: 'avoid' }}>
+          <div>
+            <div className="print-color-black" style={{ fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>TOTAL GROSS LIABILITIES:</div>
+            <div className="print-color-black" style={{ fontSize: '1.5rem', fontWeight: 800 }}>₹{totalPayrollGross.toLocaleString()}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div className="stat-label print-color-black">Total Net Payout Releasing</div>
-            <div className="stat-value print-color-black">₹{totalPayrollNet.toLocaleString()}</div>
+            <div className="print-color-black" style={{ fontSize: '0.85rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>TOTAL NET PAYOUT RELEASING:</div>
+            <div className="print-color-black" style={{ fontSize: '1.5rem', fontWeight: 800 }}>₹{totalPayrollNet.toLocaleString()}</div>
           </div>
         </div>
 

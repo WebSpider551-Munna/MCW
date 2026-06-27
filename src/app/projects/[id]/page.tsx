@@ -35,8 +35,27 @@ export default async function ProjectDetailPage({ params }: { params: { id: stri
             'use server'
             const quantity = parseFloat(formData.get('quantity') as string)
             const remarks = formData.get('remarks') as string
-            await addWorkLog(id, quantity, remarks)
+            const targetDate = formData.get('logDate') as string
+            await addWorkLog(id, quantity, remarks, targetDate)
           }} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <label style={{ fontSize: '0.875rem' }}>Log Date</label>
+              <input 
+                name="logDate" 
+                type="date" 
+                required 
+                defaultValue={new Date().toISOString().split('T')[0]}
+                style={{
+                  padding: '12px',
+                  background: 'var(--bg-color)',
+                  border: '1px solid var(--panel-border)',
+                  color: 'white',
+                  borderRadius: '6px',
+                  colorScheme: 'dark'
+                }} 
+              />
+            </div>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <label style={{ fontSize: '0.875rem' }}>Quantity Completed ({project.unit})</label>

@@ -39,8 +39,8 @@ export default async function WorkerPayslip({ params, searchParams }: {
   return (
     <div className="payslip-container">
       <div className="no-print" style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Link href={`/workers/${workerId}`} className="btn" style={{ backgroundColor: 'var(--panel-border)', color: 'var(--text-primary)' }}>
-          ← Back to Profile
+        <Link href={`/payroll?month=${month}&year=${year}`} className="btn" style={{ backgroundColor: 'var(--panel-border)', color: 'var(--text-primary)' }}>
+          ← Back to Payroll
         </Link>
         <div style={{ display: 'flex', gap: '12px' }}>
            <PrintButton />

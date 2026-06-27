@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import { logout } from '../app/actions/auth'
+import { Suspense } from 'react'
 
 const links = [
   {
@@ -47,8 +48,36 @@ const links = [
   },
 ]
 
-export default function Sidebar() {
+function SidebarContent() {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const source = searchParams.get('source')
+  const isPayslip = pathname.includes('/payslip')
+
+  const renderLinks = (start: number, end: number) => {
+    return links.slice(start, end).map(link => {
+      let isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
+      
+      // Override: If viewing a payslip from payroll, highlight Payroll instead of Workers
+      if (source === 'payroll' && isPayslip) {
+        if (link.name === 'Labor & Staff') isActive = false
+        if (link.name === 'Employee Payroll') isActive = true
+      }
+
+      return (
+        <Link
+          key={link.href}
+          href={link.href}
+          className={`nav-link ${isActive ? 'active' : ''}`}
+        >
+          <svg className="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+            <path strokeLinecap="round" strokeLinejoin="round" d={link.icon} />
+          </svg>
+          {link.name}
+        </Link>
+      )
+    })
+  }
 
   return (
     <aside className="sidebar" style={{ display: 'flex', flexDirection: 'column' }}>
@@ -64,57 +93,22 @@ export default function Sidebar() {
       {/* Navigation */}
       <nav className="nav-links">
         <span className="nav-section-label">Main Menu</span>
-        {links.slice(0, 4).map(link => {
-          const isActive = link.href === '/' ? pathname === '/' : pathname.startsWith(link.href)
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`nav-link ${isActive ? 'active' : ''}`}
-            >
-              <svg className="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d={link.icon} />
-              </svg>
-              {link.name}
-            </Link>
-          )
-        })}
+        {renderLinks(0, 4)}
 
         <span className="nav-section-label" style={{ marginTop: '16px' }}>Finance</span>
-        {links.slice(4, 7).map(link => {
-          const isActive = pathname.startsWith(link.href)
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`nav-link ${isActive ? 'active' : ''}`}
-            >
-              <svg className="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d={link.icon} />
-              </svg>
-              {link.name}
-            </Link>
-          )
-        })}
+        {renderLinks(4, 7)}
 
         <span className="nav-section-label" style={{ marginTop: '16px' }}>System</span>
-        {links.slice(7).map(link => {
-          const isActive = pathname.startsWith(link.href)
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`nav-link ${isActive ? 'active' : ''}`}
-            >
-              <svg className="nav-icon" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d={link.icon} />
-              </svg>
-              {link.name}
-            </Link>
-          )
-        })}
+        {renderLinks(7, links.length)}
       </nav>
-
     </aside>
+  )
+}
+
+export default function Sidebar() {
+  return (
+    <Suspense fallback={null}>
+      <SidebarContent />
+    </Suspense>
   )
 }

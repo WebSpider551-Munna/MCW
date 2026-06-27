@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import PrintButton from '../../components/PrintButton'
 import ExportCSVButton from '../../components/ExportCSVButton'
+import Link from 'next/link'
 
 const prisma = new PrismaClient()
 
@@ -82,6 +83,12 @@ export default async function ClientBillingPage() {
             <p>Billable revenue summary for {monthName}</p>
           </div>
           <div style={{ display: 'flex', gap: '12px' }}>
+            <Link href="/billing/receipts" className="btn btn-primary">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              Payment Receipts
+            </Link>
             <ExportCSVButton
               filename={`Billing_${monthName.replace(' ', '_')}.csv`}
               headers={['Client', 'Project', 'WorkDone', 'Unit', 'Rate', 'TotalValue']}

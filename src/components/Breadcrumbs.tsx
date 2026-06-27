@@ -1,15 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
+import { Suspense } from 'react'
 
-export default function Breadcrumbs() {
+function BreadcrumbsContent() {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const source = searchParams.get('source')
 
   if (pathname === '/') return null
 
   const paths = pathname.split('/').filter(x => x)
-  const breadcrumbs = paths.map((path, index) => {
+  
+  let breadcrumbs = paths.map((path, index) => {
     const href = '/' + paths.slice(0, index + 1).join('/')
     // Show 'Profile' for long cuid-style IDs
     const name =
@@ -18,6 +22,14 @@ export default function Breadcrumbs() {
         : path.charAt(0).toUpperCase() + path.slice(1)
     return { name, href }
   })
+
+  // Override breadcrumbs for payslip if coming from payroll
+  if (source === 'payroll' && paths.includes('payslip')) {
+    breadcrumbs = [
+      { name: 'Payroll', href: '/payroll' },
+      { name: 'Payslip', href: pathname }
+    ]
+  }
 
   return (
     <nav className="breadcrumbs no-print" aria-label="breadcrumb">
@@ -38,5 +50,13 @@ export default function Breadcrumbs() {
         </span>
       ))}
     </nav>
+  )
+}
+
+export default function Breadcrumbs() {
+  return (
+    <Suspense fallback={null}>
+      <BreadcrumbsContent />
+    </Suspense>
   )
 }

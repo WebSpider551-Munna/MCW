@@ -52,7 +52,9 @@ export async function addWorkerPayment(
   amountPaid: number, 
   paymentMode: string, 
   remarks: string, 
-  date: string = new Date().toISOString()
+  date: string = new Date().toISOString(),
+  forMonth?: number,
+  forYear?: number
 ) {
   // 1. Calculate the current outstanding (which will be our "Net Pay" snapshot)
   const netPayDue = await calculateWorkerOutstanding(workerId)
@@ -64,6 +66,8 @@ export async function addWorkerPayment(
     include: { worker: true },
     data: {
       workerId,
+      forMonth,
+      forYear,
       netPayDue,
       amountPaid,
       balanceAmount,

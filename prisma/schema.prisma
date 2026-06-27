@@ -14,6 +14,7 @@ model Client {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   projects        Project[]
+  receipts        ClientReceipt[]
 }
 
 model Project {
@@ -87,6 +88,8 @@ model WorkerPayment {
   workerId        String
   worker          Worker   @relation(fields: [workerId], references: [id])
   date            DateTime @default(now())
+  forMonth        Int?
+  forYear         Int?
   netPayDue       Float    @default(0) // snapshot of amount due before this payment
   amountPaid      Float
   balanceAmount   Float    // snapshot of remaining balance after this payment
@@ -140,4 +143,18 @@ model User {
   role            String   @default("ADMIN") // ADMIN, SUPERVISOR
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+model ClientReceipt {
+  id               String   @id @default(cuid())
+  clientId         String
+  client           Client   @relation(fields: [clientId], references: [id])
+  date             DateTime
+  amount           Float
+  creditedBank     String
+  paymentMode      String?
+  accountNumber    String?
+  remarks          String?  
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 }

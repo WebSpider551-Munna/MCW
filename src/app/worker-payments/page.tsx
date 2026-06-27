@@ -5,19 +5,70 @@ import { PAYMENT_MODES } from '../../lib/constants'
 import WorkerPaymentFilter from '../../components/WorkerPaymentFilter'
 
 export default async function WorkerPaymentsPage({ searchParams }: {
-  searchParams: Promise<{ workerId?: string }>
+  searchParams: Promise<{ workerId?: string, month?: string, year?: string }>
 }) {
   const sParams = await searchParams
+  const now = new Date()
+  const month = sParams.month ? parseInt(sParams.month) : now.getMonth() + 1
+  const year = sParams.year ? parseInt(sParams.year) : now.getFullYear()
+
+  const currentMonthStart = new Date(year, month - 1, 1)
+  const nextMonthStart = new Date(year, month, 1)
+
   const workers = await prisma.worker.findMany({
-    orderBy: { name: 'asc' }
+    orderBy: { name: 'asc' },
+    include: {
+      attendance: {
+        where: { date: { gte: currentMonthStart, lt: nextMonthStart } }
+      },
+      advances: {
+        where: { date: { gte: currentMonthStart, lt: nextMonthStart } }
+      },
+      adjustments: {
+        where: { date: { gte: currentMonthStart, lt: nextMonthStart } }
+      }
+    }
+  })
+
+  const workerNetPayMap = new Map<string, number>()
+  workers.forEach(worker => {
+    let effectiveDays = 0
+    worker.attendance.forEach((record: any) => {
+      if (record.status === 'PRESENT') effectiveDays += 1
+      if (record.status === 'HALF_DAY') effectiveDays += 0.5
+    })
+    const grossPay = effectiveDays * worker.dailyWage
+    const totalAdjustments = worker.adjustments.reduce((sum: number, adj: any) => sum + adj.amount, 0)
+    const totalAdvances = worker.advances.reduce((sum: number, a: any) => sum + a.amount, 0)
+    const netPay = grossPay - totalAdvances + totalAdjustments
+    workerNetPayMap.set(worker.id, netPay)
   })
 
   const payments = await prisma.workerPayment.findMany({
     where: { 
-      workerId: sParams.workerId || undefined 
+      workerId: sParams.workerId || undefined,
+      OR: [
+        { forMonth: month, forYear: year },
+        { 
+          forMonth: null, 
+          date: { gte: currentMonthStart, lt: nextMonthStart } 
+        }
+      ]
     },
     include: { worker: true },
     orderBy: { date: 'desc' }
+  })
+
+  // Compute running balance for each payment in the month
+  const paymentBalanceMap = new Map<string, number>()
+  const workerPaidSoFar = new Map<string, number>()
+  const ascendingPayments = [...payments].reverse()
+  
+  ascendingPayments.forEach(p => {
+    const paidSoFar = (workerPaidSoFar.get(p.workerId) || 0) + p.amountPaid
+    workerPaidSoFar.set(p.workerId, paidSoFar)
+    const netPay = workerNetPayMap.get(p.workerId) || 0
+    paymentBalanceMap.set(p.id, netPay - paidSoFar)
   })
 
   const totalDisbursed = payments.reduce((sum, p) => sum + p.amountPaid, 0)
@@ -49,8 +100,10 @@ export default async function WorkerPaymentsPage({ searchParams }: {
             const paymentMode = formData.get('paymentMode') as string
             const remarks = formData.get('remarks') as string
             const date = formData.get('date') as string
+            const formMonth = parseInt(formData.get('forMonth') as string)
+            const formYear = parseInt(formData.get('forYear') as string)
 
-            await addWorkerPayment(workerId, amountPaid, paymentMode, remarks, date)
+            await addWorkerPayment(workerId, amountPaid, paymentMode, remarks, date, formMonth, formYear)
           }} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -71,6 +124,26 @@ export default async function WorkerPaymentsPage({ searchParams }: {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
               <label className="label">Paid Amount (₹)</label>
               <input name="amountPaid" type="number" step="1" required className="input" placeholder="e.g. 5000" />
+            </div>
+
+            <div style={{ display: 'flex', gap: '16px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                <label className="label">Payment For Month</label>
+                <select name="forMonth" className="input" defaultValue={month} required>
+                  {[...Array(12)].map((_, i) => (
+                    <option key={i} value={i + 1}>{new Date(2000, i, 1).toLocaleString('default', { month: 'long' })}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', flex: 1 }}>
+                <label className="label">Payment For Year</label>
+                <select name="forYear" className="input" defaultValue={year} required>
+                  {[year - 1, year, year + 1].map(y => (
+                    <option key={y} value={y}>{y}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -104,6 +177,8 @@ export default async function WorkerPaymentsPage({ searchParams }: {
                <WorkerPaymentFilter 
                  workers={workers.map(w => ({ id: w.id, name: w.name }))} 
                  currentWorkerId={sParams.workerId} 
+                 currentMonth={month}
+                 currentYear={year}
                />
             </div>
           </div>
@@ -134,7 +209,7 @@ export default async function WorkerPaymentsPage({ searchParams }: {
                       </Link>
                     </td>
                     <td style={{ textAlign: 'right', color: 'var(--text-2)' }}>
-                      ₹{payment.netPayDue?.toLocaleString() || '0'}
+                      ₹{workerNetPayMap.get(payment.workerId)?.toLocaleString() || '0'}
                     </td>
                     <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--success)' }}>
                       ₹{payment.amountPaid.toLocaleString()}
@@ -147,8 +222,8 @@ export default async function WorkerPaymentsPage({ searchParams }: {
                     <td style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={payment.remarks || ''}>
                       {payment.remarks || '-'}
                     </td>
-                    <td style={{ textAlign: 'right', fontWeight: 600, color: payment.balanceAmount < 0 ? 'var(--danger)' : 'var(--text-1)' }}>
-                      ₹{payment.balanceAmount.toLocaleString()}
+                    <td style={{ textAlign: 'right', fontWeight: 600, color: (paymentBalanceMap.get(payment.id) || 0) < 0 ? 'var(--danger)' : 'var(--text-1)' }}>
+                      ₹{(paymentBalanceMap.get(payment.id) || 0).toLocaleString()}
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       <form action={async () => {
